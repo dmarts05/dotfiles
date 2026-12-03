@@ -2,4 +2,4 @@
 vt = 1
 
 [default_session]
-command = "tuigreet --time --remember --remember-session --asterisks --cmd 'uwsm start -e -D Hyprland hyprland.desktop'"
+command = "tuigreet --time --remember --asterisks --cmd 'uwsm start -g -1 -e -D Hyprland hyprland.desktop'"
