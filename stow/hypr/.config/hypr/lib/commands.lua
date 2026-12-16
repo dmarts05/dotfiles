@@ -16,7 +16,7 @@ M.apps = {
   terminal = M.runapp("footclient"),
   browser = M.runapp("helium-browser --new-window --ozone-platform=wayland --disable-features=WaylandWpColorManagerV1"),
   file_manager = M.runapp("thunar"),
-  discord = M.runapp("discord"),
+  discord = M.runapp("discord-phoenix"),
   foot_server = M.runapp("foot --server"),
   hypridle = M.runapp("hypridle"),
   mako = M.runapp("mako"),

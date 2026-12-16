@@ -11,7 +11,7 @@ chromium
 cmake
 dbeaver
 direnv
-discord
+discord-phoenix-sunbird-prerelease-bin
 dnsmasq
 docker
 docker-buildx
