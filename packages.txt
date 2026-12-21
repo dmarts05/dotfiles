@@ -83,7 +83,6 @@ smbclient
 spice-gtk
 spice-vdagent
 spotifast-bin
-spotify-launcher
 stow
 swaybg
 swayosd
