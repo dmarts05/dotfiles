@@ -68,6 +68,11 @@ install_packages() {
     paru -S --noconfirm --needed - < packages.txt
 }
 
+install_discord() {
+    log_info "Installing Discord Phoenix and Sunbird..."
+    curl -fsSL https://assets.sunbird.tools/plugins/install-discord.sh | setsid --wait sh
+}
+
 install_vm_packages() {
     log_info "Installing VM guest packages..."
     paru -S --noconfirm --needed qemu-guest-agent spice-vdagent xf86-video-qxl
@@ -335,6 +340,7 @@ main() {
     
     enable_multilib
     install_packages
+    install_discord
     setup_git
     
     case "$device" in
