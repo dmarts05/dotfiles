@@ -310,12 +310,14 @@ setup_dotfiles() {
         "$HOME/.config/mako"
         "$HOME/.config/mpv"
         "$HOME/.config/nvim"
+        "$HOME/.config/spotifast/themes/Gruvbox.json"
         "$HOME/.config/spotify-launcher.conf"
         "$HOME/.config/swayosd"
         "$HOME/.config/tofi"
         "$HOME/.config/uwsm"
         "$HOME/.config/waybar"
         "$HOME/.config/wireplumber"
+        "$HOME/.config/zapfast/themes/Gruvbox.json"
         "$HOME/.local/share/nvim"
         "$HOME/.local/state/nvim"
         "$HOME/.zsh"
@@ -326,8 +328,11 @@ setup_dotfiles() {
         rm -rf "$c"
     done
     
+    # Keep application data local by letting Stow link only the theme files.
+    mkdir -p "$HOME"/.config/{spotifast,zapfast}/themes
+
     pushd ./stow >/dev/null
-    stow -t ~ alacritty autostart btop eza foot hypr kwalletrc mako mpv nvim spotify-launcher.conf swayosd thunar tofi uwsm waybar wireplumber .zsh .zshrc
+    stow -t ~ alacritty autostart btop eza foot hypr kwalletrc mako mpv nvim spotifast spotify-launcher.conf swayosd thunar tofi uwsm waybar wireplumber zapfast .zsh .zshrc
     popd >/dev/null
 }
 
