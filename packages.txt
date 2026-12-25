@@ -1,6 +1,7 @@
 alacritty
 android-tools
 ark
+bat
 blueberry
 bridge-utils
 brightnessctl
@@ -20,6 +21,7 @@ exfatprogs
 eza
 foot
 freerdp
+fzf
 github-cli
 gnome-keyring
 gnome-themes-extra
@@ -42,9 +44,11 @@ hyprshot
 hyprsunset
 hyprutils
 hyprwayland-scanner
+jq
 kvantum
 kwalletmanager
 libnotify
+libpulse
 mako
 meson
 mousepad
@@ -70,6 +74,7 @@ pfetch-rs
 playerctl
 pnpm
 polkit-gnome
+python
 qbittorrent
 qemu
 qemu-desktop

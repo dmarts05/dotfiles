@@ -5,13 +5,16 @@ ON_TEMP=5000
 OFF_TEMP=6000
 
 # Ensure hyprsunset is running
-if ! pgrep -x hyprsunset; then
+if ! pgrep -x hyprsunset >/dev/null; then
   setsid runapp hyprsunset &
-  sleep 1 # Give it time to register
 fi
 
-# Query the current temperature
-CURRENT_TEMP=$(hyprctl hyprsunset temperature 2>/dev/null | grep -oE '[0-9]+')
+for _ in {1..20}; do
+  CURRENT_TEMP=$(hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+')
+  [[ -n $CURRENT_TEMP ]] && break
+  sleep 0.1
+done
+[[ -n $CURRENT_TEMP ]] || exit 1
 
 restart_nightlighted_waybar() {
   if grep -q "custom/nightlight" ~/.config/waybar/config.jsonc; then

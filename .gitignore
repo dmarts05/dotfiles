@@ -1,5 +1,9 @@
 # Ignore symbolic links
 stow/hypr/.config/hypr/monitors.conf
+stow/hypr/.config/hypr/monitors.lua
 stow/hypr/.config/hypr/plugins/
 stow/uwsm/.config/uwsm/env
 stow/thunar/.config/Thunar/accels.scm
+
+# Legacy launcher file may still back an existing home symlink.
+stow/spotify-launcher.conf/

@@ -1,21 +1,9 @@
 #!/bin/bash
-
-set -u
-
-restart_app() {
-    local process="$1"
-    shift
-
-    pkill -x "$process" 2>/dev/null || true
-    runapp "$@" >/dev/null 2>&1 &
-}
-
+set -eu
+restart="$HOME/.config/hypr/scripts/restart-app"
 hyprctl reload
-
-restart_app waybar waybar
-restart_app mako mako
-restart_app hypridle hypridle
-restart_app swayosd-server swayosd-server
-restart_app swaybg swaybg -i "$HOME/.config/hypr/wallpaper.jpg" -m fill
-
+for app in waybar mako hypridle swayosd-server; do
+    "$restart" "$app"
+done
+"$restart" swaybg -i "$HOME/.config/hypr/wallpaper.jpg" -m fill
 notify-send "Environment restarted"

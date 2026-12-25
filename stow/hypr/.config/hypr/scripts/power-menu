@@ -6,7 +6,7 @@ selection="$(printf '%s\n' \
   'Suspend' \
   'Log out' \
   'Lock' |
-  tofi --prompt-text 'Power: ')"
+  tofi --prompt-text 'Power: ')" || exit 0
 
 case "$selection" in
   'Power off')

@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # Ensure 1password is locked
-if pgrep -x "1password" >/dev/null; then
+if command -v 1password >/dev/null && pgrep -x "1password" >/dev/null; then
   1password --lock &
 fi
 
 # Avoid running screensaver when locked
-pkill -f "$TERMINAL --class Screensaver"
+if [[ -n $TERMINAL ]]; then pkill -f -- "$TERMINAL --class Screensaver"; fi
 
 # Lock the screen
 pidof hyprlock || exec hyprlock

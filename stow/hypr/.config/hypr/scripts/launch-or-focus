@@ -6,11 +6,16 @@ if (($# == 0)); then
 fi
 
 WINDOW_PATTERN="$1"
-LAUNCH_COMMAND="${2:-"runapp $WINDOW_PATTERN"}"
+shift
 WINDOW_ADDRESS=$(hyprctl clients -j | jq -r --arg p "$WINDOW_PATTERN" '.[]|select((.class|test("\\b" + $p + "\\b";"i")) or (.title|test("\\b" + $p + "\\b";"i")))|.address' | head -n1)
 
 if [[ -n $WINDOW_ADDRESS ]]; then
   hyprctl dispatch focuswindow "address:$WINDOW_ADDRESS"
 else
-  eval exec $LAUNCH_COMMAND
+  if (($# == 0)); then exec runapp "$WINDOW_PATTERN"; fi
+  if (($# == 1)); then
+    read -r -a command <<< "$1"
+    exec "${command[@]}"
+  fi
+  exec "$@"
 fi

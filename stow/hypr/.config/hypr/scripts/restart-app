@@ -1,4 +1,18 @@
 #!/bin/bash
-
-pkill -x $1
-setsid runapp $1 >/dev/null 2>&1 &
+set -eu
+process=${1:?Expected an application name}
+[[ $process =~ ^[[:alnum:]_-]+$ ]] || exit 2
+if pkill -x -- "$process"; then
+    for _ in {1..20}; do
+        pgrep -x -- "$process" >/dev/null || break
+        sleep 0.1
+    done
+    if pgrep -x -- "$process" >/dev/null; then exit 1; fi
+fi
+setsid runapp "$@" >/dev/null 2>&1 &
+for _ in {1..30}; do
+    if pgrep -x -- "$process" >/dev/null; then exit 0; fi
+    sleep 0.1
+done
+echo "Failed to restart $process" >&2
+exit 1
