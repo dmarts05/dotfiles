@@ -49,7 +49,10 @@ if [[ $section == all || $section == applications ]]; then
 fi
 if [[ $section == all || $section == dotfiles ]]; then
     task dotfiles
-    if [[ $last_result == 0 ]]; then task hypr_plugin; fi
+    if [[ $last_result == 0 ]]; then
+        task app_settings
+        task hypr_plugin
+    fi
 fi
 if [[ $section == all || $section == system ]]; then
     for operation in git_settings directories groups_and_shell services system_files virtualization limine; do

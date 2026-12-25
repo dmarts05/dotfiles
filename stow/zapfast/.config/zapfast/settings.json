@@ -1,0 +1,14 @@
+{
+  "theme": "dark",
+  "custom_theme": "Gruvbox.json",
+  "zoom": 1.100000023841858,
+  "custom_titlebar": false,
+  "show_shortcut_hints": true,
+  "font": "system",
+  "sidebar_width": 300.0,
+  "info_pane_width": 380.0,
+  "search_pane_width": 380.0,
+  "show_wallpaper": true,
+  "wallpaper_color": "theme",
+  "dark_wallpaper_color": "theme"
+}

@@ -1,1 +1,2 @@
 --no-folding
+--ignore=^[.]config/(spotifast|zapfast)/settings[.]json$

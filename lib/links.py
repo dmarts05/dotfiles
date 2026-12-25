@@ -97,6 +97,9 @@ def reconcile():
         if name in generated or package.name == "spotify-launcher.conf":
             continue
         template = layout / name
+        # Never replace a private settings file if Stow's ignore rule is missing.
+        if package.name in {"spotifast", "zapfast"} and name.name == "settings.json":
+            continue
         if not template.is_symlink():
             # Stow's default ignore list excludes vendored metadata.
             if not source.exists():
