@@ -37,6 +37,8 @@ source ~/.zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 source ~/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # Must be last
 
 # Exports
+typeset -U path PATH
+path=("$HOME/.local/bin" "${path[@]}")
 export PATH="$PATH:/home/kmp/.temporalio/bin"
 
 # Evals

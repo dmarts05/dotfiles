@@ -28,6 +28,24 @@ sunbird_ready() {
     return 1
 }
 
+codex_cli() {
+    local bin_dir="$HOME/.local/bin"
+    local installer="$work/codex.sh"
+    local action=INSTALL
+    if "$bin_dir/codex" --version >/dev/null 2>&1; then
+        if ! "$upgrade"; then return; fi
+        action=UPGRADE
+    fi
+    log "$action" 'Codex CLI'
+    if "$dry"; then return; fi
+
+    curl -fsSL --retry 2 -o "$installer" https://chatgpt.com/codex/install.sh
+    # Zsh manages PATH, so the upstream installer can skip editing shell profiles.
+    PATH="$bin_dir:$PATH" CODEX_INSTALL_DIR="$bin_dir" CODEX_NON_INTERACTIVE=1 \
+        sh "$installer" </dev/null
+    "$bin_dir/codex" --version
+}
+
 laptop_power() {
     local bluetooth=/etc/bluetooth/main.conf
     local cpu=auto-cpufreq.service ppd=power-profiles-daemon.service

@@ -43,7 +43,10 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 detect_device
 if [[ $section == all || $section == packages ]]; then task packages; fi
-if [[ $section == all || $section == applications ]]; then task sunbird; fi
+if [[ $section == all || $section == applications ]]; then
+    task sunbird
+    task codex_cli
+fi
 if [[ $section == all || $section == dotfiles ]]; then
     task dotfiles
     if [[ $last_result == 0 ]]; then task hypr_plugin; fi
