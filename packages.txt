@@ -64,7 +64,6 @@ noto-fonts-extra
 npm
 numix-icon-theme-git
 nwg-look
-obsidian
 obs-studio
 onlyoffice
 openbsd-netcat
