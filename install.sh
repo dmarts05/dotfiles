@@ -11,7 +11,7 @@ device=
 usage() {
     echo 'Usage: ./install.sh [--dry-run] [--non-interactive] [--upgrade]
                     [--device desktop|laptop|vm]
-                    [--only packages|applications|system|dotfiles]'
+                    [--only packages|applications|system|dotfiles|appearance]'
 }
 
 while (($#)); do
@@ -26,7 +26,7 @@ while (($#)); do
     esac
     shift
 done
-case $section in all|packages|applications|system|dotfiles) ;; *) usage; exit 2 ;; esac
+case $section in all|packages|applications|system|dotfiles|appearance) ;; *) usage; exit 2 ;; esac
 if ((EUID == 0)); then echo 'Run as your regular user.' >&2; exit 1; fi
 export GIT_TERMINAL_PROMPT=0 LC_ALL=C
 exec 9< "$HOME"
@@ -42,24 +42,35 @@ source lib/hyprland.sh
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 detect_device
-if [[ $section == all || $section == packages ]]; then task packages; fi
+heading
+if [[ $section == all || $section == packages ]]; then task packages 'System packages'; fi
 if [[ $section == all || $section == applications ]]; then
-    task sunbird
-    task codex_cli
+    task sunbird 'Sunbird and Discord Phoenix'
+    task codex_cli 'Codex CLI'
 fi
 if [[ $section == all || $section == dotfiles ]]; then
-    task dotfiles
+    task dotfiles 'Dotfile links'
     if [[ $last_result == 0 ]]; then
-        task app_settings
-        task hypr_plugin
+        task app_settings 'Application appearance'
+        task hypr_plugin 'Hyprland workspace plugin'
+    else
+        skipped=2
+        ((total+=skipped))
+        printf '    %sSkipped%s appearance and Hyprland plugin because dotfiles are incomplete.\n' "$yellow" "$reset"
     fi
+elif [[ $section == appearance ]]; then
+    task app_settings 'Application appearance'
 fi
 if [[ $section == all || $section == system ]]; then
-    for operation in git_settings directories groups_and_shell services system_files virtualization limine; do
-        task "$operation"
-    done
-    if [[ $device == laptop ]]; then task laptop_power; fi
+    task git_settings 'Git identity and push defaults'
+    task directories 'Home folders and Thunar bookmarks'
+    task groups_and_shell 'Group membership and login shell'
+    task services 'System services'
+    task system_files 'System configuration and login manager'
+    task virtualization 'Libvirt networking'
+    task limine 'Limine boot timeout'
+    if [[ $device == laptop ]]; then task laptop_power 'Laptop power management'; fi
 fi
-awk -F '[][]' '/^\[/{count[$2]++} END{for (key in count) print key, count[key]}' "$work/events"
+summary
 if ((failures)); then exit 1; fi
 if ((conflicts)); then exit 2; fi

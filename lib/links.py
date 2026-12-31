@@ -113,6 +113,7 @@ def reconcile():
             if parent != Path("."):
                 folders.setdefault(parent, set()).add(root / package / parent)
     links.update(generated)
+    report("INFO", f"{len(links)} managed links · monitors/{profile}.lua · UWSM {profile}")
 
     folded = {}
     for parent in sorted(folders, key=lambda p: len(p.parts)):

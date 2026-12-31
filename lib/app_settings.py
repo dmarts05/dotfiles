@@ -25,20 +25,29 @@ def sync(app, preview):
     current = read_settings(path) if exists else {}
     merged = current | appearance
     if exists and merged == current:
-        return True
+        print(f"[INFO] {app.capitalize()} matches all {len(appearance)} appearance settings")
+        return
     if app == "zapfast" and not exists:
         merged["version"] = 1
 
+    keys = [key for key in merged if key not in current or current[key] != merged[key]]
+    print(f"[INFO] {app.capitalize()} · {path}")
+    if exists:
+        print(f"[INFO] Pending settings: {', '.join(keys)}")
+    else:
+        print(f"[INFO] New file with {len(keys)} settings")
+
     running = subprocess.run(["pgrep", "-x", "-u", str(os.getuid()), app],
-                             stdout=subprocess.DEVNULL)
+                             capture_output=True, text=True)
     if running.returncode == 0:
-        print(f"[WARN] Close {app} and rerun to apply appearance settings")
-        return False
+        pids = ", ".join(running.stdout.split())
+        print(f"[DEFER] {app.capitalize()} is running (PID {pids}). File left untouched.")
+        return
     if running.returncode != 1:
         running.check_returncode()
     print(f"[CONFIGURE] {app} appearance")
     if preview:
-        return True
+        return
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as directory:
@@ -50,21 +59,18 @@ def sync(app, preview):
         staged.replace(path)
     if read_settings(path) != merged:
         raise ValueError(f"Could not verify {path}")
-    return True
+    print(f"[INFO] Verified {len(keys)} settings in {path.name}")
 
 
 def main():
-    pending = failed = False
+    failed = False
     for app in ("spotifast", "zapfast"):
         try:
-            if not sync(app, sys.argv[1] == "true"):
-                pending = True
+            sync(app, sys.argv[1] == "true")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             print(f"[ERROR] {app}: {error}", file=sys.stderr)
             failed = True
-    if failed:
-        return 1
-    return 42 if pending else 0
+    return int(failed)
 
 
 if __name__ == "__main__":

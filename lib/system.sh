@@ -6,12 +6,22 @@ unit_state() {
 }
 
 ensure_service() {
-    local unit=$1 state
+    local unit=$1 state active=false
     state=$(unit_state "$unit")
+    local detail=$state
+    if [[ ${2:-} == start ]]; then
+        if systemctl is-active --quiet "$unit"; then
+            active=true
+            detail+=' · active'
+        else
+            detail+=' · inactive'
+        fi
+    fi
+    log INFO "$unit · $detail"
     if [[ $state != enabled && $state != static ]]; then
         change ENABLE "$unit" admin systemctl enable "$unit"
     fi
-    if [[ ${2:-} == start ]] && ! systemctl is-active --quiet "$unit"; then
+    if [[ ${2:-} == start ]] && ! "$active"; then
         change START "$unit" admin systemctl start "$unit"
     fi
     if ! "$dry"; then
@@ -28,6 +38,7 @@ services() {
 }
 
 git_settings() {
+    log INFO "Global user.name, user.email and push.autoSetupRemote"
     local pair
     for pair in 'user.name=Daniel Martínez Sánchez' 'user.email=danielmartinezsanchez2012@gmail.com' push.autoSetupRemote=true; do
         if [[ $(git config --global --get "${pair%%=*}") != "${pair#*=}" ]]; then
@@ -38,17 +49,22 @@ git_settings() {
 
 directories() {
     local dir
-    for dir in "$HOME"/{Documents,Downloads,Pictures,Videos,Music,Projects}; do
+    local -a folders=(Downloads Documents Pictures Music Videos Projects)
+    log INFO "Home folders: ${folders[*]}"
+    for dir in "${folders[@]}"; do
+        dir="$HOME/$dir"
         if [[ ! -d $dir ]]; then change CREATE "$dir" mkdir -p "$dir"; fi
     done
     if [[ ! -e $HOME/.config/user-dirs.dirs ]]; then
         change CONFIGURE 'XDG directories' xdg-user-dirs-update
     fi
+    python3 lib/thunar_bookmarks.py "$dry" "${folders[@]}" | events
 }
 
 groups_and_shell() {
     local user memberships group
     user=$(id -un)
+    log INFO "$user · video, audio, lp, scanner, input, docker, libvirt · /usr/bin/zsh"
     memberships=" $(id -nG "$user") "
     for group in video audio lp scanner input docker libvirt; do
         if [[ $memberships != *" $group "* ]]; then
@@ -61,8 +77,9 @@ groups_and_shell() {
 }
 
 system_files() {
-    local file dest tmp
-    for file in replace/etc/*/*; do
+    local file dest tmp files=(replace/etc/*/*)
+    log INFO "${#files[@]} files under /etc and /var/cache/tuigreet permissions"
+    for file in "${files[@]}"; do
         dest=${file#replace}
         if [[ -e $dest && ! -r $dest ]] && "$dry"; then log CHECK "$dest (requires sudo)"; continue; fi
         if [[ -r $dest ]]; then
@@ -90,6 +107,7 @@ virtualization() {
         if "$dry"; then log CHECK 'libvirt network (requires sudo)'; return; fi
         info=$(admin virsh -c qemu:///system net-info default)
     fi
+    log INFO "Default network · $(awk '/^(Active|Autostart):/{printf "%s %s ",$1,$2}' <<< "$info")"
     if ! grep -Eq '^Autostart: +yes' <<< "$info"; then
         change ENABLE 'libvirt default network' admin virsh -c qemu:///system net-autostart default
     fi
@@ -103,11 +121,12 @@ limine() {
     if [[ ! -r $file ]]; then
         if "$dry"; then log CHECK 'Limine (requires sudo)'; return; fi
         admin true
-        if ! admin test -f "$file"; then return; fi
+        if ! admin test -f "$file"; then log INFO "$file absent"; return; fi
         admin cat "$file" > "$work/limine"
     else
         cp "$file" "$work/limine"
     fi
+    log INFO "$file · target timeout 1 second"
     if grep -Eq '^\s*timeout:\s*1\s*$' "$work/limine"; then return; fi
     if grep -Eq '^\s*timeout:' "$work/limine"; then
         change CONFIGURE Limine admin sed -i 's/^\s*timeout:.*/timeout: 1/' "$file"

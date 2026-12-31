@@ -3,7 +3,10 @@ sunbird() {
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
     local app="$HOME/.local/opt/discord-phoenix"
     local installer="$work/sunbird.sh"
-    if sunbird_ready && ! "$upgrade"; then return; fi
+    if sunbird_ready && ! "$upgrade"; then
+        log INFO "Verified launcher, plugin and desktop entry for $app"
+        return
+    fi
     log INSTALL 'Discord Phoenix / Sunbird'
     if "$dry"; then return; fi
     curl -fsSL --retry 2 -o "$installer" https://assets.sunbird.tools/plugins/install-discord.sh
@@ -31,8 +34,9 @@ sunbird_ready() {
 codex_cli() {
     local bin_dir="$HOME/.local/bin"
     local installer="$work/codex.sh"
-    local action=INSTALL
-    if "$bin_dir/codex" --version >/dev/null 2>&1; then
+    local action=INSTALL version
+    if version=$("$bin_dir/codex" --version 2>/dev/null); then
+        log INFO "$version · $bin_dir/codex"
         if ! "$upgrade"; then return; fi
         action=UPGRADE
     fi
@@ -54,6 +58,7 @@ laptop_power() {
     previous_ppd=$(unit_state "$ppd")
     if systemctl is-active --quiet "$cpu"; then cpu_active=true; fi
     if systemctl is-active --quiet "$ppd"; then ppd_active=true; fi
+    log INFO "$cpu: $previous_cpu · $ppd: $previous_ppd"
     if ! command -v auto-cpufreq >/dev/null || ! auto-cpufreq --version >/dev/null 2>&1; then
         log INSTALL auto-cpufreq
         if ! "$dry"; then

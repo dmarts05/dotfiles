@@ -33,6 +33,7 @@ packages() {
         change INSTALL paru admin pacman -S --needed --noconfirm paru base-devel git
     fi
     missing_packages "${wanted[@]}"
+    log INFO "${#wanted[@]} package requests · ${#missing[@]} missing · NVIDIA drivers: $nvidia"
     if (("${#missing[@]}")) || "$upgrade"; then
         if ! "$dry"; then admin true; fi
         local -a options=(--needed --noconfirm --skipreview --noupgrademenu)

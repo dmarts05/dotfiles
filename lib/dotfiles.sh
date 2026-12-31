@@ -6,9 +6,10 @@ dotfiles() {
         return 42
     fi
     stow_layout
-    python3 lib/links.py "$work/layout" "$profile" "$dry" | tee -a "$work/events"
+    python3 lib/links.py "$work/layout" "$profile" "$dry" | events
+    check_monitor_profile
 }
 
 app_settings() {
-    python3 lib/app_settings.py "$dry" | tee -a "$work/events"
+    python3 lib/app_settings.py "$dry" | events
 }

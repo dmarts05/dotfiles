@@ -14,5 +14,4 @@ detect_device() {
     if [[ $device != vm ]] && grep -qsx 0x10de /sys/class/drm/card*/device/vendor; then
         nvidia=true
     fi
-    log PROFILE "$device"
 }
