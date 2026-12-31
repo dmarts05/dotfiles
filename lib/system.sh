@@ -34,6 +34,7 @@ services() {
     local unit
     for unit in docker cups libvirtd virtlogd; do ensure_service "$unit.service" start; done
     if [[ $device == vm ]]; then ensure_service qemu-guest-agent.service; fi
+    if [[ $profile == work ]]; then ensure_service warp-svc.service start; fi
     if "$nvidia"; then ensure_service nvidia-persistenced.service; fi
 }
 

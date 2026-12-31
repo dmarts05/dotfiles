@@ -1,0 +1,14 @@
+azure-cli
+azure-kubelogin
+cloudflare-warp-bin
+cloudflared
+google-chrome
+google-cloud-cli
+helm
+kubectl
+perl-image-exiftool
+postgresql-libs
+stripe-cli
+temporal-cli
+terraform
+wrangler

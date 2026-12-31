@@ -39,7 +39,43 @@ source ~/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # Mus
 # Exports
 typeset -U path PATH
 path=("$HOME/.local/bin" "${path[@]}")
-export PATH="$PATH:/home/kmp/.temporalio/bin"
+
+# The two profiles share CODEX_HOME, including login and history.
+codex-work() { _dotfiles_codex work "$@" }
+codex-personal() { _dotfiles_codex personal "$@" }
+
+codex() {
+    local mode=personal file="$HOME/.config/dotfiles/profile"
+    if [[ -r $file && $(<"$file") == work ]]; then mode=work; fi
+    if [[ -f ${CODEX_HOME:-$HOME/.codex}/$mode.config.toml ]]; then
+        _dotfiles_codex "$mode" "$@"
+    else
+        command codex "$@"
+    fi
+}
+
+_dotfiles_codex() {
+    local mode=$1 arg
+    shift
+    # Codex rejects --profile on account, plugin and CLI management commands.
+    local -i i=0 found=0
+    for arg in "$@"; do
+        (( ++i ))
+        case $arg in
+            --) break ;;
+            -p|--profile|--profile=*|-p?*) command codex "$@"; return ;;
+        esac
+        if (( found )); then continue; fi
+        case $arg in
+            -*) continue ;;
+            agents|login|logout|plugin|app-server|remote-control|completion|update|doctor|exec-server|migrate-rollouts|features|help)
+                command codex "$@"; return ;;
+            debug) if [[ ${argv[i+1]:-} != prompt-input ]]; then command codex "$@"; return; fi ;;
+        esac
+        found=1
+    done
+    command codex --profile "$mode" "$@"
+}
 
 # Evals
 eval "$(direnv hook zsh)"

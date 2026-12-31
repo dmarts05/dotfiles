@@ -8,7 +8,7 @@ missing_packages() {
     for name in "$@"; do
         [[ -z ${installed[$name]:-} ]] || continue
         if pacman -T "$name" >/dev/null; then continue; fi
-        mapfile -t members < <(pacman -Sgq "$name" 2>/dev/null)
+        mapfile -t members < <(pacman -Sgq "$name" 2>/dev/null || :)
         for member in "${members[@]:-$name}"; do
             if [[ -z ${installed[$member]:-} ]]; then
                 missing+=("$member")
@@ -19,12 +19,18 @@ missing_packages() {
 }
 packages() {
     local -a wanted missing
-    mapfile -t wanted < <(awk '{sub(/#.*/, ""); if (NF) print $1}' packages.txt)
-    wanted+=(base-devel git wget curl paru)
-    if [[ $device == vm ]]; then wanted+=(qemu-guest-agent spice-vdagent xf86-video-qxl); fi
+    local -a manifests=(packages.txt)
+    if [[ $profile == work ]]; then manifests+=(packages-work.txt); fi
+    local -a extras=(base-devel git wget curl paru)
+    if [[ $device == vm ]]; then extras+=(qemu-guest-agent spice-vdagent xf86-video-qxl); fi
     if "$nvidia"; then
-        wanted+=(nvidia-open nvidia-utils nvidia-settings libva-nvidia-driver nvidia-container-toolkit)
+        extras+=(nvidia-open nvidia-utils nvidia-settings libva-nvidia-driver nvidia-container-toolkit)
     fi
+    printf '%s\n' "${extras[@]}" > "$work/extras"
+    awk '{sub(/#.*/, ""); if (NF && !seen[$1]++) print $1}' \
+        "${manifests[@]}" "$work/extras" > "$work/requests"
+    mapfile -t wanted < "$work/requests"
+    log INFO "Package lists · ${manifests[*]}"
     if ! pacman-conf --repo-list | grep -x multilib >/dev/null; then
         grep -Eq '^#[[:space:]]*\[multilib\]' /etc/pacman.conf
         change ENABLE multilib admin sed -i '/^#\s*\[multilib\]/,/^#\s*Include/s/^#\s*//' /etc/pacman.conf

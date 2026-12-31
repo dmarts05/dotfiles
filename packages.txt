@@ -1,3 +1,4 @@
+age
 alacritty
 android-tools
 ark
@@ -9,6 +10,7 @@ brightnessctl
 brother-dcpl2520dw
 btop
 bun
+cf-terraforming
 chromium
 cmake
 dbeaver
@@ -27,6 +29,8 @@ github-cli
 gnome-keyring
 gnome-themes-extra
 go
+golangci-lint
+gopls
 gparted
 greetd
 greetd-tuigreet
@@ -79,6 +83,7 @@ pnpm
 polkit-gnome
 python
 python-pip
+python-tomlkit
 qbittorrent
 qemu
 qemu-desktop
@@ -95,6 +100,7 @@ stow
 swaybg
 swayosd
 system-config-printer
+tailscale
 telegram-desktop
 thunar
 thunar-archive-plugin
@@ -126,3 +132,4 @@ xdg-user-dirs-gtk
 zapfast-bin
 zip
 zsh
+zstd

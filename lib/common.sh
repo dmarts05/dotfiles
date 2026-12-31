@@ -21,7 +21,7 @@ heading() {
     local mode=Apply
     if "$dry"; then mode='Dry run'; changes_label='Planned'; fi
     if "$upgrade"; then mode+=' + upgrades'; fi
-    printf '\n%sCachyOS  /  %s%s    %s  |  %s  |  %s\n' "$bold" "$device" "$reset" "$mode" "$section" "$(date '+%F %T %Z')"
+    printf '\n%sCachyOS  /  %s  /  %s%s    %s  |  %s  |  %s\n' "$bold" "$device" "$profile" "$reset" "$mode" "$section" "$(date '+%F %T %Z')"
 }
 
 log() {
