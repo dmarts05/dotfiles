@@ -22,7 +22,9 @@ packages() {
     mapfile -t wanted < <(awk '{sub(/#.*/, ""); if (NF) print $1}' packages.txt)
     wanted+=(base-devel git wget curl paru)
     if [[ $device == vm ]]; then wanted+=(qemu-guest-agent spice-vdagent xf86-video-qxl); fi
-    if "$nvidia"; then wanted+=(nvidia-open nvidia-utils nvidia-settings libva-nvidia-driver); fi
+    if "$nvidia"; then
+        wanted+=(nvidia-open nvidia-utils nvidia-settings libva-nvidia-driver nvidia-container-toolkit)
+    fi
     if ! pacman-conf --repo-list | grep -x multilib >/dev/null; then
         grep -Eq '^#[[:space:]]*\[multilib\]' /etc/pacman.conf
         change ENABLE multilib admin sed -i '/^#\s*\[multilib\]/,/^#\s*Include/s/^#\s*//' /etc/pacman.conf

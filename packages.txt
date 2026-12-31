@@ -1,6 +1,7 @@
 alacritty
 android-tools
 ark
+autofirma-bin
 bat
 blueberry
 bridge-utils
@@ -25,6 +26,7 @@ fzf
 github-cli
 gnome-keyring
 gnome-themes-extra
+go
 gparted
 greetd
 greetd-tuigreet
@@ -44,6 +46,7 @@ hyprshot
 hyprsunset
 hyprutils
 hyprwayland-scanner
+jdk17-openjdk
 jq
 kvantum
 kwalletmanager
@@ -65,6 +68,7 @@ npm
 numix-icon-theme-git
 nwg-look
 obs-studio
+okular
 onlyoffice
 openbsd-netcat
 pamixer
@@ -74,6 +78,7 @@ playerctl
 pnpm
 polkit-gnome
 python
+python-pip
 qbittorrent
 qemu
 qemu-desktop
@@ -93,6 +98,7 @@ system-config-printer
 telegram-desktop
 thunar
 thunar-archive-plugin
+tmux
 tofi
 tree
 ttf-cascadia-mono-nerd
