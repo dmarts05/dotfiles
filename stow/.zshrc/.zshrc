@@ -57,13 +57,16 @@ codex() {
 _dotfiles_codex() {
     local mode=$1 arg
     shift
+    # Profiles require embedded mode. Request it explicitly to avoid the fallback warning.
+    local -a profile_args=(--profile "$mode") daemon_args=(--no-daemon)
     # Codex rejects --profile on account, plugin and CLI management commands.
     local -i i=0 found=0
     for arg in "$@"; do
         (( ++i ))
         case $arg in
             --) break ;;
-            -p|--profile|--profile=*|-p?*) command codex "$@"; return ;;
+            -p|--profile|--profile=*|-p?*) profile_args=() ;;
+            --no-daemon) daemon_args=() ;;
         esac
         if (( found )); then continue; fi
         case $arg in
@@ -74,7 +77,7 @@ _dotfiles_codex() {
         esac
         found=1
     done
-    command codex --profile "$mode" "$@"
+    command codex "${daemon_args[@]}" "${profile_args[@]}" "$@"
 }
 
 # Evals

@@ -136,7 +136,8 @@ See the [full bindings](stow/hypr/.config/hypr/modules/bindings.lua) and
 
 Open a new Zsh session after installation. Use `codex` for the machine default,
 `codex-work` or `codex-personal` for a single session, or pass an explicit
-`--profile`. Management commands such as `codex login` use the shared account.
+`--profile`. The Zsh wrappers pass `--no-daemon` because profiles require
+embedded mode. Management commands such as `codex login` use the shared account.
 Both profiles share [model and UI defaults](lib/codex-defaults.toml), login and
 history. The work profile keeps your integrations. The personal profile
 disables apps, plugins, hooks and detected user skills. Run

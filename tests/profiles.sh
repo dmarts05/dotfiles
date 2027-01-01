@@ -69,15 +69,17 @@ chmod +x "$tmp/bin/codex"
 check_shell() {
     zsh -f -c 'source "$1"; shift; "$@"' test "$tmp/functions" "$@"
 }
-[[ $(check_shell codex exec 'a b') == '<--profile><work><exec><a b>' ]]
-[[ $(check_shell codex-personal) == '<--profile><personal>' ]]
-[[ $(check_shell codex -p custom) == '<-p><custom>' ]]
+[[ $(check_shell codex exec 'a b') == '<--no-daemon><--profile><work><exec><a b>' ]]
+[[ $(check_shell codex-personal) == '<--no-daemon><--profile><personal>' ]]
+[[ $(check_shell codex -p custom) == '<--no-daemon><-p><custom>' ]]
+[[ $(check_shell codex --profile=custom --no-daemon) == '<--profile=custom><--no-daemon>' ]]
+[[ $(check_shell codex --no-daemon) == '<--profile><work><--no-daemon>' ]]
 [[ $(check_shell codex login status) == '<login><status>' ]]
 [[ $(check_shell codex-work features list) == '<features><list>' ]]
-[[ $(check_shell codex-personal exec login) == '<--profile><personal><exec><login>' ]]
+[[ $(check_shell codex-personal exec login) == '<--no-daemon><--profile><personal><exec><login>' ]]
 run --personal --only codex
-[[ $(<"$mode") == personal && $(check_shell codex) == '<--profile><personal>' ]]
-[[ $(check_shell codex-work) == '<--profile><work>' ]]
+[[ $(<"$mode") == personal && $(check_shell codex) == '<--no-daemon><--profile><personal>' ]]
+[[ $(check_shell codex-work) == '<--no-daemon><--profile><work>' ]]
 run --export-codex-work "$bundle" --dry-run
 [[ ! -e $bundle ]]
 reject --non-interactive --export-codex-work "$bundle"
